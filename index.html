@@ -6,7 +6,7 @@
     <style>
         body {
             margin: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background: radial-gradient(circle at top, #1b1b2f, #0f0f1a);
             color: white;
             overflow: hidden;
@@ -15,7 +15,6 @@
             align-items: center;
             height: 100vh;
             text-align: center;
-            transition: background 0.5s ease;
         }
 
         .card {
@@ -27,11 +26,11 @@
             max-width: 380px;
             box-shadow: 0 0 40px rgba(255,0,120,0.25);
             position: relative;
-            z-index: 10;
             border: 1px solid rgba(255,255,255,0.15);
+            z-index: 10;
         }
 
-        h1 { color: #ff4da6; min-height: 90px; font-size: 26px; }
+        h1 { color: #ff4da6; min-height: 90px; font-size: 24px; }
 
         button {
             padding: 15px 35px;
@@ -39,74 +38,74 @@
             border: none;
             font-size: 16px;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.2s;
             margin: 10px;
             font-weight: bold;
         }
 
-        .yes-btn { background: #ff4da6; color: white; box-shadow: 0 5px 15px rgba(255,77,166,0.4); }
-        .no-btn { background: #444; color: white; position: absolute; }
+        .yes-btn { background: #ff4da6; color: white; }
+        .no-btn { background: #444; color: white; position: absolute; z-index: 100; }
+        .retry-btn { background: #00ffcc; color: #000; display: none; margin: 20px auto; }
+        .surprise-btn { background: #ff4da6; color: white; display: none; margin: 20px auto; animation: pulse 1s infinite alternate; }
 
         #fingerprintBtn {
-            background: rgba(0, 255, 204, 0.05);
-            color: #00ffcc;
+            background: #000;
             display: none;
             margin: 20px auto;
             cursor: pointer;
-            border: 3px solid #00ffcc;
+            border: 2px solid #00ffcc;
             width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            outline: none;
-            box-shadow: 0 0 20px rgba(0,255,204,0.3);
+            height: 150px;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .fp-icon { font-size: 60px; line-height: 115px; animation: pulse 1s infinite alternate; }
-
-        @keyframes pulse {
-            from { opacity: 0.4; transform: scale(1); }
-            to { opacity: 1; transform: scale(1.1); }
-        }
-
-        .countdown { 
-            font-size: 100px; 
-            color: #ff4da6; 
-            font-weight: 900; 
-            text-shadow: 0 0 30px #ff4da6;
-            margin-top: 10px;
+        .fp-bg { font-size: 80px; opacity: 0.3; line-height: 150px; user-select: none; }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: #00ffcc;
+            box-shadow: 0 0 15px #00ffcc;
+            top: 0;
+            animation: scan 2s infinite linear;
             display: none;
         }
+        @keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
 
-        .beat-anim { animation: beat 0.5s ease-out; }
-        @keyframes beat {
-            0% { transform: scale(0.5); opacity: 0; }
-            50% { transform: scale(1.2); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .big-love {
-            font-size: 42px;
-            color: #ff4da6;
-            text-shadow: 0 0 20px #ff4da6, 0 0 40px #ff4da6;
-            animation: glowPulse 1.5s infinite alternate;
-        }
-
-        @keyframes glowPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
-
-        .meme-container { display: none; margin-top: 20px; }
-        .meme-container img { width: 100%; border-radius: 15px; }
-
-        .heart { position: fixed; bottom: -50px; font-size: 24px; z-index: 1; animation: float 6s linear forwards; }
-        @keyframes float { to { transform: translateY(-120vh) rotate(360deg); } }
-
+        .countdown { font-size: 80px; color: #ff4da6; font-weight: 900; display: none; }
         .shake { animation: shake 0.15s infinite; }
-        @keyframes shake {
-            0% { transform: translate(4px, 4px); }
-            50% { transform: translate(-4px, -4px); }
-            100% { transform: translate(4px, -4px); }
+        @keyframes shake { 0% { transform: translate(3px, 3px); } 100% { transform: translate(-3px, -3px); } }
+        .error-bg { background: #5c0a0a !important; }
+
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            margin-top: 15px;
+            display: none;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #ff4da6;
+            box-shadow: 0 0 20px #ff4da6;
         }
+
+        .mySlides {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .active-slide { opacity: 1; }
+        .loading-bar { width: 0%; height: 12px; background: #ff4da6; border-radius: 6px; }
         
-        .error-bg { background: radial-gradient(circle at top, #4a0000, #1a0000) !important; }
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
     </style>
 </head>
 <body>
@@ -114,172 +113,223 @@
 <div class="card">
     <h1 id="question">Will you be my Valentine? 😌</h1>
     <button class="yes-btn" id="yesBtn" onclick="handleYes()">Yes 😍</button>
-    <button class="no-btn" id="noBtn" onmouseover="moveNo()" ontouchstart="moveNo()">No 🙈</button>
+    <button class="no-btn" id="noBtn" onclick="noClicked()" onmouseover="moveNo()" ontouchstart="moveNo()">No 🙈</button>
     
-    <button id="fingerprintBtn" onclick="processFingerprint()">
-        <div class="fp-icon">☝️</div>
+    <div id="loadingContainer" style="display:none;">
+        <p id="loadingText">Syncing Hearts...</p>
+        <div style="width:100%; background:#333; border-radius:6px; height:12px; overflow:hidden;">
+            <div class="loading-bar" id="bar"></div>
+        </div>
+    </div>
+
+    <button id="retryBtn" class="retry-btn" onclick="restartLoading()">Try Again? 🥺</button>
+
+    <button id="fingerprintBtn" onmousedown="startFpScan()" onmouseup="stopFpScan()" ontouchstart="startFpScan()" ontouchend="stopFpScan()">
+        <div class="fp-bg">🖐️</div>
+        <div class="scan-line" id="scanner"></div>
     </button>
 
-    <div id="status" style="margin-top:10px; font-weight:bold; min-height: 25px;"></div>
+    <div id="status" style="margin-top:10px; font-weight:bold;"></div>
     <div class="countdown" id="countdown"></div>
+    
+    <button id="surpriseBtn" class="surprise-btn" onclick="startSlideshow()">Wanna see something? 😏</button>
 
-    <div class="meme-container" id="memeBox">
-        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHIybHh6ZzlqZnd4bmR3Mnd4bmR3Mnd4bmR3Mnd4bmR3Mnd4bmR3JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3oriO0OEd9QIDdllqo/giphy.gif">
+    <div class="slideshow-container" id="slideshow">
+        <img src="us1.jpg" class="mySlides">
+        <img src="us2.jpg" class="mySlides">
+        <img src="us3.jpg" class="mySlides">
+        <img src="us4.jpg" class="mySlides">
+        <img src="us5.jpg" class="mySlides">
+        <img src="us6.jpg" class="mySlides">
+    </div>
+
+    <div id="memeBox" style="display:none; margin-top:20px;">
+        <img src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHIybHh6ZzlqZnd4bmR3Mnd4bmR3Mnd4bmR3Mnd4bmR3Mnd4bmR3JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3oriO0OEd9QIDdllqo/giphy.gif" style="width:100%; border-radius:15px;">
     </div>
 </div>
 
-<audio id="bgMusic" loop>
-    <source src="romance.mp3" type="audio/mpeg">
-</audio>
-
-<audio id="tickSound">
-    <source src="https://assets.mixkit.co/sfx/preview/mixkit-mechanical-clonk-1144.mp3" type="audio/mpeg">
-</audio>
-<audio id="impactSound">
-    <source src="https://assets.mixkit.co/sfx/preview/mixkit-magic-marimba-notif-2473.mp3" type="audio/mpeg">
-</audio>
-<audio id="errorSound">
-    <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
-</audio>
+<audio id="bgMusic" loop><source src="romance.mp3" type="audio/mpeg"></audio>
+<audio id="tickSound"><source src="https://assets.mixkit.co/sfx/preview/mixkit-mechanical-clock-tick-1122.mp3"></audio>
+<audio id="errorSound"><source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+<audio id="impactSound"><source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"></audio>
 
 <script>
 let step = 0;
-let yesScale = 1;
+let noCount = 0;
 let fingerprintAttempts = 0;
-const confirmations = [
-    "Are you really sure? 😏",
-    "Think about it again... 👀",
-    "No take-backs allowed! 😌",
-    "Final answer? 😳"
-];
+let fpTimer;
+let hasFailedOnce = false;
+let slideIndex = 0;
 
-// Helper for physical vibration
-function triggerVibration(pattern = 200) {
-    if ("vibrate" in navigator) {
-        navigator.vibrate(pattern);
-    }
-}
+function triggerVibration(pattern) { if ("vibrate" in navigator) navigator.vibrate(pattern); }
 
 function moveNo() {
-    triggerVibration(100); // Small buzz when she tries to hit 'No'
+    if (noCount >= 8) return; 
     const btn = document.getElementById("noBtn");
     const card = document.querySelector(".card");
-    const maxX = card.clientWidth - btn.offsetWidth;
-    const maxY = card.clientHeight - btn.offsetHeight;
-    btn.style.left = Math.floor(Math.random() * maxX) + "px";
-    btn.style.top = Math.floor(Math.random() * maxY) + "px";
+    btn.style.left = Math.random() * (card.clientWidth - 80) + "px";
+    btn.style.top = Math.random() * (card.clientHeight - 40) + "px";
+}
+
+function noClicked() {
+    noCount++;
+    triggerVibration(100);
+    if (noCount >= 8) {
+        const btn = document.getElementById("noBtn");
+        btn.innerText = "FINE! CLICK ME! 😡";
+        btn.style.width = "90%"; btn.style.height = "60px";
+        btn.style.position = "static";
+        btn.onclick = () => { btn.style.display = "none"; };
+    }
 }
 
 function handleYes() {
     const music = document.getElementById("bgMusic");
-    
-    if (music.paused) {
-        music.currentTime = 20; 
-        music.volume = 0.6;
-        music.play().catch(() => {});
-    }
+    if (music.paused) { music.currentTime = 20; music.volume = 0.6; music.play().catch(()=>{}); }
 
     const question = document.getElementById("question");
-    const yesBtn = document.getElementById("yesBtn");
-
-    if (step === 0) document.getElementById("noBtn").style.display = "none";
-
-    if (step < confirmations.length) {
-        question.innerText = confirmations[step];
-        yesScale += 0.2;
-        yesBtn.style.transform = `scale(${yesScale})`;
+    if (step < 3) {
+        const jokes = ["Are you sure? 😏", "Checking heartbeat... 💓", "Connection unstable... try again ⚠️"];
+        question.innerText = jokes[step];
         step++;
     } else {
-        yesBtn.style.display = "none";
-        document.getElementById("fingerprintBtn").style.display = "block";
-        question.innerText = "Security Check: Scan fingerprint 🔒";
+        document.getElementById("yesBtn").style.display = "none";
+        document.getElementById("noBtn").style.display = "none";
+        startFakeLoading();
     }
 }
 
-function processFingerprint() {
-    fingerprintAttempts++;
-    const status = document.getElementById("status");
-    const btn = document.getElementById("fingerprintBtn");
-    const body = document.body;
-    
-    btn.disabled = true;
-    status.innerText = "Analyzing Soul... 🔍";
-    status.style.color = "#00ffcc";
+function startFakeLoading() {
+    const container = document.getElementById("loadingContainer");
+    const text = document.getElementById("loadingText");
+    const bar = document.getElementById("bar");
+    container.style.display = "block";
+    document.getElementById("question").innerText = "Syncing Emotions...";
 
-    setTimeout(() => {
-        if (fingerprintAttempts < 3) {
-            document.getElementById("errorSound").play();
-            triggerVibration([300, 100, 300]); // Strong double-buzz for error
-            body.classList.add("shake", "error-bg");
-            status.innerText = fingerprintAttempts === 1 ? "ERROR: DNA Not Romantic Enough! ❌" : "ERROR: Connection Too Weak! ❌";
-            status.style.color = "#ff4d4d";
-            
+    let p = 0;
+    let load = setInterval(() => {
+        p += (p > 90) ? 0.1 : 0.5;
+        bar.style.width = p + "%";
+        text.innerText = `Fetching Love Data... ${Math.floor(p)}%`;
+        
+        if (Math.floor(p) === 99 && !hasFailedOnce) {
+            clearInterval(load);
             setTimeout(() => {
-                body.classList.remove("shake", "error-bg");
-                btn.disabled = false;
-            }, 800);
-        } else {
-            status.innerText = "SCAN SUCCESSFUL ✅";
-            status.style.color = "#00ffcc";
-            btn.style.display = "none";
-            startCountdown();
+                document.getElementById("errorSound").play();
+                container.style.display = "none";
+                document.getElementById("retryBtn").style.display = "block";
+                document.getElementById("question").innerText = "CRITICAL ERROR: Heart Overload ❌";
+                triggerVibration([200, 100, 200]);
+            }, 1000);
         }
-    }, 1500);
+
+        if (p >= 100) {
+            clearInterval(load);
+            container.style.display = "none";
+            document.getElementById("fingerprintBtn").style.display = "block";
+            document.getElementById("question").innerText = "Biometric Verification Required";
+            document.getElementById("status").innerText = "Hold finger on sensor";
+        }
+    }, 30);
 }
 
-function startCountdown() {
-    const countdown = document.getElementById("countdown");
-    const question = document.getElementById("question");
+function restartLoading() {
+    hasFailedOnce = true;
+    document.getElementById("retryBtn").style.display = "none";
+    startFakeLoading();
+}
+
+function startFpScan() {
+    document.getElementById("scanner").style.display = "block";
+    let status = document.getElementById("status");
+    let progress = 0;
+    fpTimer = setInterval(() => {
+        progress += 2;
+        status.innerText = `Scanning... ${progress}%`;
+        triggerVibration(40);
+        if (progress >= 100) { clearInterval(fpTimer); finishScan(); }
+    }, 50);
+}
+
+function stopFpScan() {
+    clearInterval(fpTimer);
+    document.getElementById("scanner").style.display = "none";
+    if (!document.getElementById("status").innerText.includes("SUCCESS")) {
+        document.getElementById("status").innerText = "SCAN INTERRUPTED: Hold longer! ❌";
+    }
+}
+
+function finishScan() {
+    fingerprintAttempts++;
+    if (fingerprintAttempts < 3) {
+        document.getElementById("errorSound").play();
+        document.body.classList.add("shake", "error-bg");
+        document.getElementById("status").innerText = "ERROR: DNA too cute ❌";
+        setTimeout(() => { document.body.classList.remove("shake", "error-bg"); }, 1200);
+    } else {
+        document.getElementById("fingerprintBtn").style.display = "none";
+        document.getElementById("status").innerText = "SUCCESS ✅";
+        startFinalCountdown();
+    }
+}
+
+function startFinalCountdown() {
+    const cd = document.getElementById("countdown");
     const tick = document.getElementById("tickSound");
-    question.innerText = "DECRYPTING MESSAGE...";
-    countdown.style.display = "block";
-    let count = 5;
-
-    const interval = setInterval(() => {
-        if(count > 0) {
-            countdown.innerText = count;
-            countdown.classList.remove("beat-anim");
-            void countdown.offsetWidth;
-            countdown.classList.add("beat-anim");
-            
-            document.body.classList.add("shake");
-            tick.currentTime = 0;
-            tick.play();
-            triggerVibration(150); // Buzz on every tick
-            
-            setTimeout(() => document.body.classList.remove("shake"), 300);
-        }
-
-        count--;
-        if (count < 0) {
-            clearInterval(interval);
-            countdown.style.display = "none";
-            revealFinal();
-        }
+    document.getElementById("question").innerText = "DECRYPTING MESSAGE...";
+    cd.style.display = "block";
+    let c = 5;
+    let timer = setInterval(() => {
+        tick.currentTime = 0;
+        tick.play();
+        cd.innerText = c;
+        triggerVibration(100);
+        c--;
+        if (c < 0) { clearInterval(timer); cd.style.display = "none"; reveal(); }
     }, 1000);
 }
 
-function revealFinal() {
-    document.getElementById("question").innerHTML =
-        "<div class='big-love'>Shreya ❤️ Aashish</div>";
-    document.getElementById("status").innerHTML = "<h3>I love you forever! 😭💖</h3>";
-    document.getElementById("memeBox").style.display = "block";
+function reveal() {
+    document.getElementById("question").innerHTML = "<div style='font-size:38px; color:#ff4da6;'>Shreya ❤️ Aashish</div>";
+    document.getElementById("status").innerHTML = "<h2 style='color:#ff4da6'>I love you forever! 😭💖</h2>";
     document.getElementById("impactSound").play();
-    triggerVibration([500, 200, 500]); // Final celebration vibration
+    document.getElementById("memeBox").style.display = "block";
+    document.getElementById("surpriseBtn").style.display = "block";
     startHearts();
+}
+
+function startSlideshow() {
+    document.getElementById("surpriseBtn").style.display = "none";
+    document.getElementById("memeBox").style.display = "none";
+    document.getElementById("slideshow").style.display = "block";
+    showSlides();
+}
+
+function showSlides() {
+    let slides = document.getElementsByClassName("mySlides");
+    for (let i = 0; i < slides.length; i++) {
+        slides[i].classList.remove("active-slide");
+    }
+    slideIndex++;
+    if (slideIndex > slides.length) { slideIndex = 1; }
+    slides[slideIndex - 1].classList.add("active-slide");
+    setTimeout(showSlides, 3000);
 }
 
 function startHearts() {
     setInterval(() => {
         let heart = document.createElement("div");
-        heart.className = "heart";
-        heart.innerHTML = ["💖", "❤️", "💕", "🌸"][Math.floor(Math.random() * 4)];
+        heart.style.position = "fixed"; heart.style.bottom = "-50px";
         heart.style.left = Math.random() * 100 + "vw";
-        heart.style.fontSize = Math.random() * 20 + 20 + "px";
+        heart.innerHTML = "💖"; heart.style.fontSize = "24px";
+        heart.style.animation = "float 6s linear forwards";
         document.body.appendChild(heart);
         setTimeout(() => heart.remove(), 6000);
-    }, 250);
+    }, 300);
 }
 </script>
+
+<style> @keyframes float { to { transform: translateY(-120vh) rotate(360deg); } } </style>
+
 </body>
 </html>
